@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotina do Vini 🚀</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a24;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --accent1: #7c3aed;
+    --accent2: #2563eb;
+    --accent3: #059669;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --vibe: #a855f7;
+    --copy: #3b82f6;
+    --trafego: #10b981;
+    --review: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1a0a2e 0%, #0f0f13 50%, #0a1628 100%);
+    padding: 40px 24px 32px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(37,99,235,0.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+  header h1 span { background: linear-gradient(135deg, #a855f7, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header p { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 16px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 20px;
+    border-radius: 8px 8px 0 0;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: all 0.2s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent1); background: var(--surface2); }
+
+  /* MAIN CONTENT */
+  .content { max-width: 900px; margin: 0 auto; padding: 24px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: #3e3e55; }
+
+  /* ROTINA DIÁRIA */
+  .time-block {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    border-radius: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .time-block:last-child { border-bottom: none; }
+  .time-block:hover { background: var(--surface2); }
+
+  .time-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 80px;
+    padding-top: 2px;
+    font-family: monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .block-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .block-content { flex: 1; }
+  .block-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 2px; }
+  .block-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.5; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li:hover { background: var(--surface2); }
+  .checklist li.done .check-text { text-decoration: line-through; color: var(--muted); }
+  .checklist li.done .check-box { background: var(--accent3); border-color: var(--accent3); }
+  .checklist li.done .check-box::after { opacity: 1; }
+
+  .check-box {
+    width: 20px; height: 20px;
+    border-radius: 5px;
+    border: 2px solid var(--border);
+    background: transparent;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .check-box::after {
+    content: '✓';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .check-text { font-size: 0.9rem; }
+  .check-emoji { font-size: 1rem; }
+
+  /* WEEK GRID */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-card:hover { border-color: #4a4a6a; transform: translateY(-2px); }
+  .day-card.today { border-color: var(--accent1); background: rgba(124,58,237,0.1); }
+  .day-card .day-name { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .day-card .subject-dot { width: 28px; height: 28px; border-radius: 50%; margin: 6px auto; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .day-card .subject-label { font-size: 0.7rem; font-weight: 500; }
+
+  /* PILARES */
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .pillar-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .pillar-card:hover { transform: translateY(-3px); }
+  .pillar-icon { font-size: 2rem; margin-bottom: 12px; }
+  .pillar-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .pillar-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+  .pillar-topics { margin-top: 12px; }
+  .pillar-topic {
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pillar-topic::before { content: '→'; font-size: 0.7rem; }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 999px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value { font-size: 1.8rem; font-weight: 700; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  /* POMODORO */
+  .pomodoro-wrap { text-align: center; padding: 32px 0; }
+  .timer-display {
+    font-size: 4rem;
+    font-weight: 700;
+    font-family: monospace;
+    letter-spacing: 4px;
+    margin: 24px 0;
+    background: linear-gradient(135deg, #a855f7, #3b82f6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .timer-label { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; }
+  .timer-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: white; }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: #5a5a7a; }
+
+  .timer-modes { display: flex; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .mode-btn {
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .mode-btn.active { background: var(--accent1); border-color: var(--accent1); color: white; }
+
+  .pomodoro-count { display: flex; gap: 6px; justify-content: center; margin: 16px 0; }
+  .pomo-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
+  .pomo-dot.done { background: var(--accent1); }
+
+  /* ALERT/BADGE */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ACCORDION */
+  .accordion-item { border-bottom: 1px solid var(--border); }
+  .accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .accordion-header:hover { color: #a78bfa; }
+  .accordion-arrow { transition: transform 0.2s; font-size: 0.8rem; color: var(--muted); }
+  .accordion-body { display: none; padding: 0 8px 14px; font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+  .accordion-item.open .accordion-body { display: block; }
+
+  /* TODAY HIGHLIGHT */
+  .today-banner {
+    background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(37,99,235,0.1));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .today-banner .emoji { font-size: 1.5rem; }
+  .today-banner .info { flex: 1; }
+  .today-banner .day-text { font-size: 0.8rem; color: var(--muted); }
+  .today-banner .focus-text { font-size: 1rem; font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+    .pillars { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.5rem; }
+    .timer-display { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rotina do <span>Vini</span> 🚀</h1>
+  <p>Freelancer · Vibe Coding · Copywriting · Tráfego Pago</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('hoje')">📅 Hoje</button>
+  <button class="tab" onclick="switchTab('semana')">🗓️ Semana</button>
+  <button class="tab" onclick="switchTab('pilares')">🧠 Pilares</button>
+  <button class="tab" onclick="switchTab('pomodoro')">⏱️ Foco</button>
+  <button class="tab" onclick="switchTab('dicas')">💡 Dicas</button>
+</div>
+
+<!-- ======= HOJE ======= -->
+<div class="content">
+<div id="panel-hoje" class="panel active">
+
+  <div class="today-banner" id="todayBanner">
+    <div class="emoji" id="todayEmoji">🟣</div>
+    <div class="info">
+      <div class="day-text" id="todayDate">Carregando...</div>
+      <div class="focus-text" id="todayFocus">Carregando foco do dia...</div>
+    </div>
+    <div class="badge" id="todayBadge" style="background:rgba(168,85,247,0.15);color:#a855f7;">🎯 Foco</div>
+  </div>
+
+  <div class="section-title">⏰ Rotina do Dia</div>
+  <div class="card">
+    <div class="time-block">
+      <span class="time-label">06:30</span>
+      <div class="block-dot" style="background:#f59e0b;"></div>
+      <div class="block-content">
+        <div class="block-title">☀️ Acordar & Ritual Matinal</div>
+        <div class="block-desc">Água, alongamento, 5 min de silêncio. Sem celular por 20 min.</div>
+        <span class="tag" style="background:rgba(245,158,11,0.15);color:#f59e0b;">Energia</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">07:00</span>
+      <div class="block-dot" id="studyDot" style="background:#a855f7;"></div>
+      <div class="block-content">
+        <div class="block-title" id="studyBlockTitle">📚 Bloco de Estudo (2h)</div>
+        <div class="block-desc" id="studyBlockDesc">Estudo focado. Use o timer Pomodoro na aba Foco.</div>
+        <span class="tag" id="studyTag" style="background:rgba(168,85,247,0.15);color:#a855f7;">Vibe Coding</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">09:00</span>
+      <div class="block-dot" style="background:#64748b;"></div>
+      <div class="block-content">
+        <div class="block-title">☕ Pausa & Revisão</div>
+        <div class="block-desc">15 min. Revise o que estudou. Anote 3 insights no papel.</div>
+        <span class="tag" style="background:rgba(100,116,139,0.15);color:#94a3b8;">Intervalo</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">09:15</span>
+      <div class="block-dot" style="background:#3b82f6;"></div>
+      <div class="block-content">
+        <div class="block-title">💼 Trabalho Principal (2h45)</div>
+        <div class="block-desc">Projetos de clientes, entregas, propostas. Bloco de deep work.</div>
+        <span class="tag" style="background:rgba(59,130,246,0.15);color:#3b82f6;">Freelance</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">12:00</span>
+      <div class="block-dot" style="background:#10b981;"></div>
+      <div class="block-content">
+        <div class="block-title">🥗 Almoço & Descanso</div>
+        <div class="block-desc">60 min. Coma sem tela, descanse de verdade.</div>
+        <span class="tag" style="background:rgba(16,185,129,0.15);color:#10b981;">Recuperação</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">13:00</span>
+      <div class="block-dot" style="background:#3b82f6;"></div>
+      <div class="block-content">
+        <div class="block-title">💼 Trabalho & Prospecção (3h)</div>
+        <div class="block-desc">Tarefas de clientes, reuniões, prospecção de novos projetos.</div>
+        <span class="tag" style="background:rgba(59,130,246,0.15);color:#3b82f6;">Freelance</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">16:00</span>
+      <div class="block-dot" style="background:#8b5cf6;"></div>
+      <div class="block-content">
+        <div class="block-title">🔁 Bloco de Aplicação (1h)</div>
+        <div class="block-desc">Aplique o que estudou de manhã em um mini-projeto ou exercício real.</div>
+        <span class="tag" style="background:rgba(139,92,246,0.15);color:#8b5cf6;">Prática</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">17:00</span>
+      <div class="block-dot" style="background:#f59e0b;"></div>
+      <div class="block-content">
+        <div class="block-title">📋 Review do Dia (30 min)</div>
+        <div class="block-desc">O que fiz? O que aprendi? O que entrega amanhã? Planeje o próximo dia.</div>
+        <span class="tag" style="background:rgba(245,158,11,0.15);color:#f59e0b;">Planejamento</span>
+      </div>
+    </div>
+
+    <div class="time-block">
+      <span class="time-label">17:30+</span>
+      <div class="block-dot" style="background:#64748b;"></div>
+      <div class="block-content">
+        <div class="block-title">🧘 Tempo Livre</div>
+        <div class="block-desc">Exercício, lazer, família, amigos. Desconecte do trabalho.</div>
+        <span class="tag" style="background:rgba(100,116,139,0.15);color:#94a3b8;">Pessoal</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">✅ Checklist Diário</div>
+  <div class="card">
+    <ul class="checklist" id="dailyChecklist">
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">💧</span><span class="check-text">Beber água ao acordar</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">📱</span><span class="check-text">Ficar sem celular nos primeiros 20 min</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">📚</span><span class="check-text">Completar bloco de estudo da manhã (2h)</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">✍️</span><span class="check-text">Anotar 3 insights do estudo</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">💼</span><span class="check-text">Entregar / avançar no projeto do cliente</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">🔁</span><span class="check-text">Aplicar o conteúdo estudado na prática</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">📋</span><span class="check-text">Fazer o review do dia e planejar amanhã</span></li>
+      <li onclick="toggleCheck(this)"><div class="check-box"></div><span class="check-emoji">📵</span><span class="check-text">Desconectar do trabalho após 17h30</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ======= SEMANA ======= -->
+<div id="panel-semana" class="panel">
+
+  <div class="section-title">📆 Rotação Semanal de Estudos</div>
+  <div class="week-grid" id="weekGrid"></div>
+
+  <div class="card">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--vibe);"></div><span style="font-size:0.85rem;">Vibe Coding</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--copy);"></div><span style="font-size:0.85rem;">Copywriting</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--trafego);"></div><span style="font-size:0.85rem;">Tráfego Pago</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:50%;background:var(--review);"></div><span style="font-size:0.85rem;">Review Geral</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">🧱 Estrutura Semanal Completa</div>
+  <div class="card">
+    <div class="time-block">
+      <span class="time-label" style="color:var(--vibe);">SEG / QUI</span>
+      <div class="block-dot" style="background:var(--vibe);"></div>
+      <div class="block-content">
+        <div class="block-title">🟣 Vibe Coding</div>
+        <div class="block-desc">IA aplicada, automações, ferramentas de vibe coding, construção de produtos digitais. Foco em aprender fazendo.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <span class="time-label" style="color:var(--copy);">TER / SEX</span>
+      <div class="block-dot" style="background:var(--copy);"></div>
+      <div class="block-content">
+        <div class="block-title">🔵 Copywriting</div>
+        <div class="block-desc">Persuasão, estruturas de copy (AIDA, PAS, StoryBrand), headlines, VSL, e-mail marketing e páginas de vendas.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <span class="time-label" style="color:var(--trafego);">QUA / SÁB</span>
+      <div class="block-dot" style="background:var(--trafego);"></div>
+      <div class="block-content">
+        <div class="block-title">🟢 Tráfego Pago</div>
+        <div class="block-desc">Meta Ads, Google Ads, criativo, funis, análise de métricas, otimização de campanhas e ROI.</div>
+      </div>
+    </div>
+    <div class="time-block">
+      <span class="time-label" style="color:var(--review);">DOM</span>
+      <div class="block-dot" style="background:var(--review);"></div>
+      <div class="block-content">
+        <div class="block-title">🟡 Revisão & Planejamento</div>
+        <div class="block-desc">Revise a semana, consolide o aprendizado, planeje a próxima semana de trabalho e estudo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">📊 Distribuição do Tempo</div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" style="background:linear-gradient(135deg,var(--vibe),#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">14h</div>
+      <div class="stat-label">Estudo / semana</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="background:linear-gradient(135deg,var(--copy),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">7h</div>
+      <div class="stat-label">Aplicação prática</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="background:linear-gradient(135deg,var(--trafego),#0ea5e9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">~30h</div>
+      <div class="stat-label">Trabalho freelance</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="background:linear-gradient(135deg,var(--review),#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">3</div>
+      <div class="stat-label">Pilares de estudo</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ======= PILARES ======= -->
+<div id="panel-pilares" class="panel">
+
+  <div class="section-title">🧠 Seus 3 Pilares</div>
+  <div class="pillars">
+
+    <div class="pillar-card" style="border-top:3px solid var(--vibe);">
+      <div class="pillar-icon">🟣</div>
+      <div class="pillar-title" style="color:var(--vibe);">Vibe Coding</div>
+      <div class="pillar-desc">Criar produtos digitais com IA, automações e ferramentas no-code/low-code de forma rápida e iterativa.</div>
+      <div class="pillar-topics">
+        <div class="pillar-topic">Cursor AI, Bolt, v0.dev, Replit</div>
+        <div class="pillar-topic">Automações com n8n / Make</div>
+        <div class="pillar-topic">Prompting avançado para dev</div>
+        <div class="pillar-topic">Construir MVPs e microsaas</div>
+        <div class="pillar-topic">Integração de APIs com IA</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:35%;background:var(--vibe);"></div></div>
+    </div>
+
+    <div class="pillar-card" style="border-top:3px solid var(--copy);">
+      <div class="pillar-icon">🔵</div>
+      <div class="pillar-title" style="color:var(--copy);">Copywriting</div>
+      <div class="pillar-desc">A habilidade de converter palavras em dinheiro. Fundamental para qualquer negócio digital.</div>
+      <div class="pillar-topics">
+        <div class="pillar-topic">Estruturas: AIDA, PAS, Before-After-Bridge</div>
+        <div class="pillar-topic">Headlines que param o scroll</div>
+        <div class="pillar-topic">VSL e cartas de vendas</div>
+        <div class="pillar-topic">E-mail marketing e sequências</div>
+        <div class="pillar-topic">Copywriting para anúncios</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:25%;background:var(--copy);"></div></div>
+    </div>
+
+    <div class="pillar-card" style="border-top:3px solid var(--trafego);">
+      <div class="pillar-icon">🟢</div>
+      <div class="pillar-title" style="color:var(--trafego);">Tráfego Pago</div>
+      <div class="pillar-desc">Escalar resultados com anúncios. A ponte entre o produto/copy e as vendas em volume.</div>
+      <div class="pillar-topics">
+        <div class="pillar-topic">Meta Ads (Facebook/Instagram)</div>
+        <div class="pillar-topic">Google Ads & YouTube Ads</div>
+        <div class="pillar-topic">Análise de métricas e funis</div>
+        <div class="pillar-topic">Criativo que converte</div>
+        <div class="pillar-topic">Otimização e escala</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:20%;background:var(--trafego);"></div></div>
+    </div>
+
+  </div>
+
+  <div class="section-title" style="margin-top:24px;">⚡ Como os 3 se conectam</div>
+  <div class="card" style="line-height:1.8;font-size:0.92rem;color:var(--muted);">
+    <p>Esses 3 pilares formam um <strong style="color:var(--text);">trio imbatível</strong> para qualquer freelancer digital:</p>
+    <br>
+    <p>🟣 <strong style="color:var(--vibe);">Vibe Coding</strong> → você cria as ferramentas, landing pages, automações e produtos rapidamente com IA.</p>
+    <p style="margin-top:8px;">🔵 <strong style="color:var(--copy);">Copywriting</strong> → você faz esses produtos/serviços converterem com as palavras certas.</p>
+    <p style="margin-top:8px;">🟢 <strong style="color:var(--trafego);">Tráfego Pago</strong> → você leva pessoas para ver o que você criou e escreveu, com escala.</p>
+    <br>
+    <p style="color:var(--text);">Juntos = você consegue criar <strong>qualquer funil digital</strong> do zero ao lucro, de forma autônoma. 🔥</p>
+  </div>
+
+</div>
+
+<!-- ======= POMODORO ======= -->
+<div id="panel-pomodoro" class="panel">
+
+  <div class="section-title">⏱️ Timer de Foco</div>
+  <div class="card">
+    <div class="pomodoro-wrap">
+      <div class="timer-modes">
+        <button class="mode-btn active" onclick="setMode('focus',25)">🍅 Foco 25min</button>
+        <button class="mode-btn" onclick="setMode('short',5)">☕ Pausa 5min</button>
+        <button class="mode-btn" onclick="setMode('long',15)">🛌 Pausa Longa 15min</button>
+      </div>
+
+      <div class="timer-label" id="modeLabel">Sessão de Foco</div>
+      <div class="timer-display" id="timerDisplay">25:00</div>
+
+      <div class="pomodoro-count" id="pomodoroCount">
+        <div class="pomo-dot"></div>
+        <div class="pomo-dot"></div>
+        <div class="pomo-dot"></div>
+        <div class="pomo-dot"></div>
+      </div>
+
+      <div class="timer-btns">
+        <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">▶ Iniciar</button>
+        <button class="btn btn-secondary" onclick="resetTimer()">↺ Resetar</button>
+      </div>
+
+      <p style="margin-top:24px;font-size:0.82rem;color:var(--muted);">
+        Faça 4 pomodoros → pausa longa de 15 min. Desligue notificações!
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ======= DICAS ======= -->
+<div id="panel-dicas" class="panel">
+
+  <div class="section-title">💡 Princípios da Rotina</div>
+  <div class="card">
+    <div class="accordion-item open">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        🧱 Por que estudar de manhã? <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        O cérebro tem maior capacidade cognitiva nas primeiras horas após acordar. Estudar antes de checar e-mails e redes sociais garante que você usa sua melhor energia para o seu próprio crescimento, não para responder demandas dos outros. Como freelancer, ninguém vai te dar esse tempo — você precisa proteger ele.
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        🔄 Por que alternar os 3 pilares? <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        Estudar o mesmo assunto todo dia causa fadiga e diminui a retenção. Alternando, você dá tempo para o cérebro consolidar o aprendizado durante o sono (memória de longo prazo). Além disso, 2 dias por semana em cada pilar são suficientes para progresso consistente sem burnout.
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        🔁 Estude E aplique no mesmo dia <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        O bloco de 16h é para aplicar o que você estudou de manhã. Isso cria o ciclo: teoria → prática → consolidação. Se você estudou copy de manhã, à tarde escreva um anúncio real. Se estudou tráfego, ajuste uma campanha. A prática é onde o aprendizado realmente acontece.
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        📵 Por que o ritual de "desligar"? <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        Freelancers têm dificuldade em separar trabalho de vida pessoal. O review das 17h é um ritual de fechamento que sinaliza para o cérebro que o modo trabalho acabou. Sem isso, você fica "meio ligado" 24h, o que causa esgotamento mesmo sem trabalhar muito.
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        🎯 Como medir progresso nos estudos? <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        Use a regra dos 3 insights: ao final de cada sessão, anote 3 coisas que aprendeu. Semanalmente, escolha 1 coisa de cada pilar e aplique em algo real (um post, um anúncio, um script, uma automação). O progresso não é medido em horas estudadas, mas em habilidades aplicadas.
+      </div>
+    </div>
+    <div class="accordion-item">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        ⚠️ Como lidar com dias irregulares? <span class="accordion-arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        Como freelancer, haverá dias com reunião de manhã ou entrega urgente. Regra de ouro: se perdeu o bloco de manhã, estude ao menos 30 min em qualquer horário livre. Consistência bate perfeição. Uma semana de 30 min por dia é melhor que uma semana com 4h numa segunda e zero no resto.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">📚 Recursos por Pilar</div>
+  <div class="card">
+    <div style="margin-bottom:20px;">
+      <div style="font-weight:600;color:var(--vibe);margin-bottom:10px;">🟣 Vibe Coding</div>
+      <div style="font-size:0.85rem;color:var(--muted);line-height:2;">
+        → <strong style="color:var(--text);">Cursor AI</strong> — editor com IA integrada<br>
+        → <strong style="color:var(--text);">Bolt.new / v0.dev</strong> — gera UI com prompts<br>
+        → <strong style="color:var(--text);">n8n / Make</strong> — automações visuais<br>
+        → Canal <strong style="color:var(--text);">Fireship</strong> no YouTube — conteúdo rápido e direto<br>
+        → Comunidade <strong style="color:var(--text);">Indie Hackers</strong> — inspiração e cases reais
+      </div>
+    </div>
+    <div style="margin-bottom:20px;border-top:1px solid var(--border);padding-top:16px;">
+      <div style="font-weight:600;color:var(--copy);margin-bottom:10px;">🔵 Copywriting</div>
+      <div style="font-size:0.85rem;color:var(--muted);line-height:2;">
+        → Livro <strong style="color:var(--text);">Ca$hvertising</strong> — psicologia do consumidor<br>
+        → Livro <strong style="color:var(--text);">Breakthrough Advertising</strong> — Eugene Schwartz<br>
+        → Newsletter <strong style="color:var(--text);">The Copywriter Club</strong><br>
+        → Swipe file: salve anúncios e e-mails que chamam sua atenção<br>
+        → Escreva 1 headline por dia — 5 min que compõem
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:16px;">
+      <div style="font-weight:600;color:var(--trafego);margin-bottom:10px;">🟢 Tráfego Pago</div>
+      <div style="font-size:0.85rem;color:var(--muted);line-height:2;">
+        → <strong style="color:var(--text);">Meta Blueprint</strong> — curso oficial gratuito da Meta<br>
+        → Canal <strong style="color:var(--text);">Ben Heath</strong> no YouTube — Meta Ads prático<br>
+        → <strong style="color:var(--text);">Ad Library do Facebook</strong> — espia criativos que funcionam<br>
+        → Comece com R$30/dia e teste 3 criativos<br>
+        → Foco em métricas: CPM, CTR, CPA — entenda o que cada uma diz
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// === TAB SWITCHING ===
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// === CHECKLIST ===
+function toggleCheck(li) {
+  li.classList.toggle('done');
+}
+
+// === TODAY LOGIC ===
+const schedule = [
+  { day: 'Domingo',    subject: 'Review Geral',  emoji: '🟡', color: '#f59e0b', dot: '#f59e0b',  desc: 'Revise a semana e planeje a próxima. Consolide aprendizados.' },
+  { day: 'Segunda',    subject: 'Vibe Coding',   emoji: '🟣', color: '#a855f7', dot: '#a855f7',  desc: 'Ferramentas de IA, automações, construção de MVPs e produtos digitais.' },
+  { day: 'Terça',      subject: 'Copywriting',   emoji: '🔵', color: '#3b82f6', dot: '#3b82f6',  desc: 'Headlines, estruturas de copy, VSL, persuasão e e-mail marketing.' },
+  { day: 'Quarta',     subject: 'Tráfego Pago',  emoji: '🟢', color: '#10b981', dot: '#10b981',  desc: 'Meta Ads, Google Ads, análise de métricas e otimização de campanhas.' },
+  { day: 'Quinta',     subject: 'Vibe Coding',   emoji: '🟣', color: '#a855f7', dot: '#a855f7',  desc: 'Ferramentas de IA, automações, construção de MVPs e produtos digitais.' },
+  { day: 'Sexta',      subject: 'Copywriting',   emoji: '🔵', color: '#3b82f6', dot: '#3b82f6',  desc: 'Headlines, estruturas de copy, VSL, persuasão e e-mail marketing.' },
+  { day: 'Sábado',     subject: 'Tráfego Pago',  emoji: '🟢', color: '#10b981', dot: '#10b981',  desc: 'Meta Ads, Google Ads, análise de métricas e otimização de campanhas.' },
+];
+
+function initToday() {
+  const now = new Date();
+  const dow = now.getDay();
+  const s = schedule[dow];
+  const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  document.getElementById('todayDate').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+  document.getElementById('todayFocus').textContent = `Foco de hoje: ${s.subject}`;
+  document.getElementById('todayEmoji').textContent = s.emoji;
+  document.getElementById('todayBadge').textContent = `${s.emoji} ${s.subject}`;
+  document.getElementById('todayBadge').style.background = s.color + '22';
+  document.getElementById('todayBadge').style.color = s.color;
+  document.getElementById('studyBlockTitle').textContent = `${s.emoji} Estudo: ${s.subject} (2h)`;
+  document.getElementById('studyBlockDesc').textContent = s.desc;
+  document.getElementById('studyTag').textContent = s.subject;
+  document.getElementById('studyTag').style.background = s.color + '22';
+  document.getElementById('studyTag').style.color = s.color;
+  document.getElementById('studyDot').style.background = s.color;
+}
+
+// === WEEK GRID ===
+function initWeekGrid() {
+  const today = new Date().getDay();
+  const grid = document.getElementById('weekGrid');
+  const dayNames = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+  schedule.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'day-card' + (i === today ? ' today' : '');
+    card.innerHTML = `
+      <div class="day-name">${dayNames[i]}</div>
+      <div class="subject-dot" style="background:${s.color}22;color:${s.color};">${s.emoji}</div>
+      <div class="subject-label" style="color:${s.color};">${s.subject.split(' ')[0]}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// === POMODORO ===
+let timerInterval = null;
+let totalSeconds = 25 * 60;
+let currentSeconds = totalSeconds;
+let isRunning = false;
+let pomodorosDone = 0;
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function updateDisplay() {
+  document.getElementById('timerDisplay').textContent = formatTime(currentSeconds);
+}
+
+function setMode(mode, mins) {
+  clearInterval(timerInterval);
+  isRunning = false;
+  document.getElementById('startBtn').textContent = '▶ Iniciar';
+  totalSeconds = mins * 60;
+  currentSeconds = totalSeconds;
+  updateDisplay();
+  const labels = { focus: 'Sessão de Foco 🍅', short: 'Pausa Curta ☕', long: 'Pausa Longa 🛌' };
+  document.getElementById('modeLabel').textContent = labels[mode];
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function toggleTimer() {
+  if (isRunning) {
+    clearInterval(timerInterval);
+    isRunning = false;
+    document.getElementById('startBtn').textContent = '▶ Continuar';
+  } else {
+    isRunning = true;
+    document.getElementById('startBtn').textContent = '⏸ Pausar';
+    timerInterval = setInterval(() => {
+      currentSeconds--;
+      updateDisplay();
+      if (currentSeconds <= 0) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        document.getElementById('startBtn').textContent = '▶ Iniciar';
+        pomodorosDone = Math.min(pomodorosDone + 1, 4);
+        updatePomoDots();
+        new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA==').play().catch(()=>{});
+        alert('✅ Sessão concluída! Hora de uma pausa.');
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  isRunning = false;
+  currentSeconds = totalSeconds;
+  document.getElementById('startBtn').textContent = '▶ Iniciar';
+  updateDisplay();
+}
+
+function updatePomoDots() {
+  const dots = document.querySelectorAll('.pomo-dot');
+  dots.forEach((d, i) => {
+    d.classList.toggle('done', i < pomodorosDone);
+  });
+}
+
+// === ACCORDION ===
+function toggleAccordion(header) {
+  const item = header.parentElement;
+  item.classList.toggle('open');
+}
+
+// === INIT ===
+initToday();
+initWeekGrid();
+updateDisplay();
+</script>
+</body>
+</html>
